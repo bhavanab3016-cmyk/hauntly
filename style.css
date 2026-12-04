@@ -1,0 +1,658 @@
+/* Hauntly Study Buddy - Spooky Theme Color Palette */
+
+:root {
+  /* Background Colors */
+  --bg-primary: #0a192f;
+  --bg-secondary: #112240;
+  --bg-tertiary: #233554;
+
+  /* Text Colors */
+  --text-primary: #ccd6f6;
+  --text-secondary: #8892b0;
+
+  /* Ghost & Accent Colors */
+  --ghost-color: #e0aaff;
+  --accent-color: #ffadad;
+
+  /* Functional Colors */
+  --success-color: #88d8b0;
+  --error-color: #ff6b6b;
+  --border-color: #5c7c9a;
+
+  /* Spacing */
+  --spacing-xs: 8px;
+  --spacing-sm: 16px;
+  --spacing-md: 24px;
+  --spacing-lg: 32px;
+  --spacing-xl: 48px;
+
+  /* Typography */
+  --font-family-heading: 'Georgia', 'Times New Roman', serif;
+  --font-family-body: 'Helvetica Neue', Arial, sans-serif;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 24px;
+  --font-size-xxl: 32px;
+
+  /* Border Radius */
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+
+  /* Button Sizes */
+  --button-height-sm: 36px;
+  --button-height-md: 44px;
+  --button-height-lg: 56px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.4);
+
+  /* Animation Durations */
+  --anim-fast: 150ms;
+  --anim-normal: 300ms;
+  --anim-slow: 500ms;
+}
+
+/* Base Styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-md);
+  line-height: 1.6;
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Typography Hierarchy */
+h1, h2, h3 {
+  font-family: var(--font-family-heading);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+h1 {
+  font-size: var(--font-size-xl);
+  margin-bottom: var(--spacing-sm);
+}
+
+h2 {
+  font-size: var(--font-size-lg);
+  margin-bottom: var(--spacing-xs);
+  color: var(--ghost-color);
+}
+
+h3 {
+  font-size: var(--font-size-md);
+  margin-bottom: var(--spacing-xs);
+  color: var(--text-primary);
+}
+
+/* Container Styles */
+.container {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: var(--spacing-md);
+}
+
+.container-sm {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: var(--spacing-md);
+}
+
+/* Form Element Styles */
+input,
+select,
+textarea {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-md);
+  padding: var(--spacing-sm);
+  border: 2px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  width: 100%;
+  transition: border-color var(--anim-fast);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--ghost-color);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-secondary);
+}
+
+/* Button Styles */
+.btn {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: none;
+  border-radius: var(--border-radius-md);
+  cursor: pointer;
+  transition: transform var(--anim-fast), box-shadow var(--anim-fast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(224, 170, 255, 0.3);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background-color: var(--accent-color);
+  color: var(--bg-primary);
+}
+
+.btn-primary:hover {
+  background-color: #ff9f9f;
+  box-shadow: var(--shadow-md);
+}
+
+.btn-secondary {
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
+  border: 2px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+  background-color: var(--bg-secondary);
+  border-color: var(--ghost-color);
+}
+
+/* Large Button Sizes (Minimum 44px Height) */
+.btn-lg,
+.btn-large {
+  min-height: var(--button-height-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  font-size: var(--font-size-lg);
+}
+
+.btn-xl,
+.btn-extra-large {
+  min-height: var(--button-height-lg);
+  padding: var(--spacing-lg) var(--spacing-xl);
+  font-size: var(--font-size-xl);
+}
+
+/* Accessibility: Skip Link */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--accent-color);
+  color: var(--bg-primary);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  z-index: 100;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+/* Accessibility: Skip Link */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--accent-color);
+  color: var(--bg-primary);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  z-index: 100;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* Screen Visibility Classes */
+.screen {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-lg);
+  background-color: var(--bg-primary);
+}
+
+.hidden {
+  display: none;
+}
+
+.visible {
+  display: block;
+}
+
+/* Ghost Message Styles - Task 2.4 */
+.ghost-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  padding: var(--spacing-lg);
+  background-color: rgba(224, 170, 255, 0.1);
+  border: 2px solid rgba(224, 170, 255, 0.3);
+  border-radius: var(--border-radius-lg);
+  box-shadow: 0 0 20px rgba(224, 170, 255, 0.2), var(--shadow-md);
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+  text-align: center;
+  max-width: 600px;
+  margin: var(--spacing-md) auto;
+  animation: ghostFadeIn 400ms ease-out;
+  backdrop-filter: blur(5px);
+}
+
+.ghost-message strong {
+  color: var(--ghost-color);
+  font-weight: 600;
+}
+
+.ghost-message::before {
+  content: "👻";
+  margin-right: var(--spacing-sm);
+  font-size: var(--font-size-xl);
+}
+
+/* Ghost Message Fade-in Animation */
+@keyframes ghostFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Ghost Message Variants */
+.ghost-message.success {
+  border-color: rgba(136, 216, 176, 0.4);
+  box-shadow: 0 0 20px rgba(136, 216, 176, 0.2);
+}
+
+.ghost-message.success::before {
+  content: "✨";
+}
+
+.ghost-message.error {
+  border-color: rgba(255, 107, 107, 0.4);
+  box-shadow: 0 0 20px rgba(255, 107, 107, 0.2);
+}
+
+.ghost-message.error::before {
+  content: "⚡";
+}
+
+.ghost-message.warning {
+  border-color: rgba(255, 173, 173, 0.4);
+  box-shadow: 0 0 20px rgba(255, 173, 173, 0.2);
+}
+
+.ghost-message.warning::before {
+  content: "🔮";
+}
+
+/* Responsive Ghost Message */
+@media (max-width: 600px) {
+  .ghost-message {
+    padding: var(--spacing-md);
+    font-size: var(--font-size-md);
+    min-height: 120px;
+  }
+}
+
+/* Ghost Egg Container - Task 2.5 */
+.ghost-egg-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 200px;
+  height: 200px;
+  margin: var(--spacing-lg) auto;
+  padding: var(--spacing-md);
+  background-color: rgba(10, 25, 47, 0.6);
+  border: 3px solid rgba(224, 170, 255, 0.3);
+  border-radius: 50%;
+  box-shadow: 0 0 30px rgba(224, 170, 255, 0.25), var(--shadow-lg);
+  animation: ghostEggGlow 2000ms ease-in-out infinite alternate;
+  backdrop-filter: blur(10px);
+}
+
+.ghost-egg-container::before {
+  content: "🥚";
+  position: absolute;
+  font-size: 120px;
+  animation: eggStageTransition 500ms ease-out;
+}
+
+.ghost-egg-container::after {
+  content: "Stage 1";
+  position: absolute;
+  bottom: var(--spacing-sm);
+  color: var(--ghost-color);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  background-color: rgba(0, 0, 0, 0.4);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--border-radius-sm);
+  border: 1px solid rgba(224, 170, 255, 0.3);
+}
+
+/* Progress Indicator */
+.ghost-egg-progress {
+  margin-top: var(--spacing-lg);
+  text-align: center;
+}
+
+.ghost-egg-progress-text {
+  color: var(--text-secondary);
+  font-size: var(--font-size-md);
+  margin-bottom: var(--spacing-xs);
+}
+
+.ghost-egg-percentage {
+  color: var(--ghost-color);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+}
+
+/* Glow Animation for Egg Stage Changes */
+@keyframes ghostEggGlow {
+  0% {
+    box-shadow: 0 0 20px rgba(224, 170, 255, 0.2), var(--shadow-lg);
+    border-color: rgba(224, 170, 255, 0.3);
+  }
+  100% {
+    box-shadow: 0 0 40px rgba(224, 170, 255, 0.45), var(--shadow-lg);
+    border-color: rgba(224, 170, 255, 0.6);
+  }
+}
+
+/* Egg Stage Transition Animation */
+@keyframes eggStageTransition {
+  0% {
+    transform: scale(0.8) rotate(0deg);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.1) rotate(10deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* Ghost Egg Stage Variants */
+.ghost-egg-container.stage-1 {
+  animation: ghostEggGlow 2000ms ease-in-out infinite alternate;
+}
+
+.ghost-egg-container.stage-2::before {
+  content: "🐣";
+  animation: eggStageTransition 500ms ease-out;
+}
+
+.ghost-egg-container.stage-3::before {
+  content: "👻";
+  animation: eggStageTransition 500ms ease-out;
+}
+
+.ghost-egg-container.stage-4::before {
+  content: "✨";
+  animation: ghostHatched 600ms ease-out;
+}
+
+@keyframes ghostHatched {
+  0% {
+    transform: scale(0.5) rotate(0deg);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2) rotate(20deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* Responsive Ghost Egg */
+@media (max-width: 600px) {
+  .ghost-egg-container {
+    width: 150px;
+    height: 150px;
+    padding: var(--spacing-sm);
+  }
+
+  .ghost-egg-container::before {
+    font-size: 90px;
+  }
+
+  .ghost-egg-container::after {
+    bottom: var(--spacing-xs);
+    font-size: var(--font-size-sm);
+  }
+}
+
+/* Mobile-First Responsive Styles - Task 2.7 */
+/* Base mobile styles (applied by default for mobile devices) */
+.container,
+.container-sm {
+  width: 100%;
+  padding: var(--spacing-sm);
+  max-width: 100%;
+}
+
+/* Typography adjustments for mobile */
+h1 {
+  font-size: var(--font-size-md);
+}
+
+h2 {
+  font-size: var(--font-size-md);
+}
+
+h3 {
+  font-size: var(--font-size-sm);
+}
+
+/* Screen styles for mobile */
+.screen {
+  padding: var(--spacing-sm);
+  min-height: 100vh;
+}
+
+/* Button styles for mobile - touch-friendly */
+.btn {
+  padding: var(--spacing-sm) var(--spacing-md);
+  min-height: 44px;
+  width: 100%;
+  margin-bottom: var(--spacing-xs);
+}
+
+/* Form elements for mobile */
+input,
+select,
+textarea {
+  padding: var(--spacing-sm);
+  min-height: 44px;
+  margin-bottom: var(--spacing-xs);
+}
+
+/* Form container for vertical stacking */
+.form-group {
+  margin-bottom: var(--spacing-sm);
+}
+
+/* Ghost message adjustments for mobile */
+.ghost-message {
+  padding: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  min-height: 120px;
+  margin: var(--spacing-sm) auto;
+}
+
+.ghost-message::before {
+  font-size: var(--font-size-md);
+}
+
+/* Ghost egg container adjustments for mobile */
+.ghost-egg-container {
+  width: 140px;
+  height: 140px;
+  margin: var(--spacing-md) auto;
+  padding: var(--spacing-xs);
+}
+
+.ghost-egg-container::before {
+  font-size: 84px;
+}
+
+.ghost-egg-container::after {
+  bottom: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+  padding: var(--spacing-xs);
+}
+
+/* Progress indicator adjustments for mobile */
+.ghost-egg-progress-text {
+  font-size: var(--font-size-sm);
+}
+
+.ghost-egg-percentage {
+  font-size: var(--font-size-md);
+}
+
+/* Spacing adjustments for mobile */
+:root {
+  --spacing-xs: 8px;
+  --spacing-sm: 12px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+}
+
+/* Tablet and up */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .container,
+  .container-sm {
+    max-width: 700px;
+    padding: var(--spacing-md);
+  }
+
+  h1 {
+    font-size: var(--font-size-lg);
+  }
+
+  h2 {
+    font-size: var(--font-size-md);
+  }
+
+  h3 {
+    font-size: var(--font-size-sm);
+  }
+
+  .ghost-egg-container {
+    width: 180px;
+    height: 180px;
+  }
+
+  .ghost-egg-container::before {
+    font-size: 108px;
+  }
+
+  .ghost-egg-container::after {
+    font-size: var(--font-size-md);
+  }
+}
+
+/* Desktop and up */
+@media (min-width: 1025px) {
+  .container,
+  .container-sm {
+    max-width: 800px;
+    padding: var(--spacing-md);
+  }
+
+  h1 {
+    font-size: var(--font-size-xl);
+  }
+
+  h2 {
+    font-size: var(--font-size-lg);
+  }
+
+  h3 {
+    font-size: var(--font-size-md);
+  }
+}
+
+/* Helper Animation Classes */
+.fade-in {
+  animation: fadeIn 300ms cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+.ghost-egg-glow {
+  animation: ghostEggGlow 500ms cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+.stage-transition {
+  animation: stageTransition 400ms cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+/* Fade In Animation */
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Stage Transition Animation */
+@keyframes stageTransition {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hauntly — Haunted Study & Pet Sanctuary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Layer 1: Painterly Haunted Cemetery Backdrop + Mist & Lightning -->
+  <div class="cemetery-scene" aria-hidden="true">
+    <img src="art/cemetery_bg.png" alt="" class="cemetery-art" onerror="this.style.display='none'" />
+    <div class="cemetery-vignette"></div>
+    <div class="mist-layer"></div>
+    <div id="lightning-flash" class="lightning-flash"></div>
+  </div>
+
+  <!-- Layer 2: Netflix Wednesday-Style Button-Colliding Rain & Drips -->
+  <canvas id="rain-fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Layer 3: Playful Horror Mini-Jumpscare Overlay -->
+  <div id="jumpscare-stage" class="jumpscare-stage" aria-hidden="true"></div>
+
+  <!-- Splash Overlay with Billowing Silk Ghost -->
+  <div id="splash-overlay" class="splash-overlay">
+    <div id="splash-ghost" class="splash-ghost" aria-hidden="true">
+      <img src="art/ghost_mascot.png" alt="" class="ghost-img" onerror="this.src=''" />
+    </div>
+    <p class="splash-caption">Entering the rain-soaked sanctuary...</p>
+  </div>
+
+  <!-- Top Navbar -->
+  <header class="topbar">
+    <div class="brand-area">
+      <div id="corner-ghost" class="corner-ghost" title="Tap me for a spooky whisper">
+        <img src="art/ghost_mascot.png" alt="Hauntly Ghost" class="ghost-img" />
+      </div>
+      <div>
+        <span class="brand-name">Hauntly</span>
+        <span class="brand-tag">No-shame AI habit spirit & pet sanctuary</span>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <button id="btn-toggle-scares" class="btn-chip active-scare" data-no-scare="true">Jumpscares: ON</button>
+      <div id="topbar-user" class="topbar-user hidden">
+        <div class="ghost-bubble" id="ghost-speech">The rain whispers your next goal...</div>
+        <button id="btn-test-notif" class="btn-chip">Test Reminder</button>
+        <button id="btn-edit-goals" class="btn-chip">Edit Goals</button>
+        <div class="user-pill">
+          <span id="user-avatar" class="avatar-circle">B</span>
+          <span id="user-display-name">Bhavana</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SCREEN 1: Login & Registration -->
+  <main id="screen-auth" class="screen-container">
+    <div class="card auth-card">
+      <div class="gothic-kicker">KIROWEEN COSTUME EDITION</div>
+      <h1>Welcome to Hauntly</h1>
+      <p class="subtitle">A haunted study & habit sanctuary where rain drips off your schedule, playful spirits keep you awake, and weekly eggs hatch into loyal companions.</p>
+
+      <button id="btn-google-signin" class="btn-google">
+        <svg width="18" height="18" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <div class="divider"><span>or register with email</span></div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-mode="register">Create Account</button>
+        <button class="auth-tab" data-auth-mode="login">Log In</button>
+      </div>
+
+      <form id="auth-form" class="stack-form">
+        <div id="field-name">
+          <label>Your Name</label>
+          <input type="text" id="auth-name" placeholder="Enter your name" required />
+        </div>
+        <div>
+          <label>Email</label>
+          <input type="email" id="auth-email" placeholder="you@example.com" required />
+        </div>
+        <div>
+          <label>Password</label>
+          <input type="password" id="auth-pass" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn-primary full-width">Enter Haunted Sanctuary</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Google Account Quick Modal -->
+  <div id="google-modal" class="modal-backdrop hidden">
+    <div class="card modal-card">
+      <h3>Choose a Google Account</h3>
+      <p class="subtitle">Links your profile locally for this session</p>
+      <button class="google-account-row" data-gname="Bhavana" data-gemail="bhavana@gmail.com">
+        <span class="avatar-circle">B</span>
+        <div class="account-meta">
+          <strong>Bhavana</strong>
+          <span>bhavana@gmail.com</span>
+        </div>
+      </button>
+      <div class="custom-google-box">
+        <input type="text" id="custom-g-name" placeholder="Or type another name..." />
+        <button id="btn-custom-g" class="btn-secondary">Link</button>
+      </div>
+      <button id="btn-close-gmodal" class="btn-text">Cancel</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: 100% Custom Typed Goal Setup -->
+  <main id="screen-setup" class="screen-container hidden">
+    <div class="card setup-card">
+      <div class="gothic-kicker">YOUR GOALS, YOUR RULES</div>
+      <h2>Write Your Goals</h2>
+      <p class="subtitle">Type the exact goals you want to achieve—no pre-made templates. Hauntly calculates what's realistically possible and schedules reminders around your free hours.</p>
+
+      <div id="custom-goals-list" class="typed-goals-stack">
+        <div class="typed-goal-row">
+          <input type="text" class="user-goal-input" placeholder="Goal 1 (type anything you want to achieve...)" />
+        </div>
+        <div class="typed-goal-row">
+          <input type="text" class="user-goal-input" placeholder="Goal 2 (optional)" />
+        </div>
+      </div>
+
+      <button type="button" id="btn-add-goal-row" class="btn-secondary add-row-btn">+ Add Another Goal</button>
+
+      <div class="form-grid-2">
+        <div>
+          <label>Free Hours Available Per Day: <strong id="hours-label">4 hrs/day</strong></label>
+          <input type="range" id="free-hours" min="1" max="10" value="4" />
+        </div>
+        <div>
+          <label>Target Horizon</label>
+          <select id="target-days">
+            <option value="14">14 Days (2 Weekly Eggs)</option>
+            <option value="30" selected>30 Days (4 Weekly Eggs)</option>
+            <option value="60">60 Days (8 Weekly Eggs)</option>
+          </select>
+        </div>
+        <div>
+          <label>Rest Day (Zero Heavy Tasks)</label>
+          <select id="rest-day">
+            <option value="Sunday" selected>Sunday</option>
+            <option value="Saturday">Saturday</option>
+            <option value="Wednesday">Wednesday</option>
+          </select>
+        </div>
+        <div>
+          <label>First Daily Reminder Starts At</label>
+          <input type="time" id="start-time" value="09:00" />
+        </div>
+      </div>
+
+      <details class="api-drawer">
+        <summary>Optional: Add Gemini API Key for Live AI Feasibility Analysis</summary>
+        <div class="api-drawer-body">
+          <input type="password" id="gemini-key" placeholder="Paste AIza... key (stays in your browser only)" />
+          <small>Works completely free without a key using Hauntly's built-in feasibility engine.</small>
+        </div>
+      </details>
+
+      <button id="btn-generate-roadmap" class="btn-primary full-width">
+        Summon Feasibility Summary & Roadmap
+      </button>
+    </div>
+  </main>
+
+  <!-- SCREEN 3: Main Dashboard -->
+  <main id="screen-app" class="app-shell hidden">
+    <nav class="main-tabs">
+      <button class="main-tab active" data-tab="tab-roadmap">Roadmap & Reminders</button>
+      <button class="main-tab" data-tab="tab-pet">Sanctuary & Pet <span class="tab-badge" id="pet-badge">Day 1/7</span></button>
+      <button class="main-tab" data-tab="tab-poster">Goal Poster</button>
+    </nav>
+
+    <!-- TAB 1: Roadmap & Scheduled Notifications -->
+    <section id="tab-roadmap" class="tab-panel active">
+      <div class="card ai-summary-card">
+        <div class="summary-header">
+          <div>
+            <span class="gothic-kicker" id="ai-mode-pill">FEASIBILITY ANALYSIS</span>
+            <h3>What's Realistic For You</h3>
+          </div>
+          <label class="switch-label">
+            <input type="checkbox" id="notif-toggle" checked />
+            <span>Ghost Reminders ON</span>
+          </label>
+        </div>
+        <p id="ai-summary-text" class="summary-body"></p>
+        <div id="goal-breakdown-pills" class="breakdown-row"></div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3>Today's Timed Schedule</h3>
+              <p class="subtitle">Complete tasks to crack your Weekly Egg & earn pantry treats</p>
+            </div>
+            <button id="btn-break-mode" class="btn-chip">Take a Break Day</button>
+          </div>
+
+          <div id="rescue-banner" class="rescue-banner hidden"></div>
+          <div id="task-list" class="task-list"></div>
+
+          <h4 class="week-heading">7-Day Egg Incubation Track</h4>
+          <div id="week-strip" class="week-strip"></div>
+        </div>
+
+        <aside class="card side-pet-preview">
+          <div class="mini-pet-header">
+            <span class="gothic-kicker">WEEKLY EGG</span>
+            <span id="mini-egg-pct" class="stage-tag">Day 1 of 7</span>
+          </div>
+          <div id="mini-egg-canvas" class="mini-pet-stage" title="Open Sanctuary"></div>
+          <p id="mini-pet-quote" class="pet-speech">"Complete tasks or advance days to watch your egg crack & hatch."</p>
+          <div class="xp-bar-wrap">
+            <div class="xp-bar-fill" id="mini-egg-bar" style="width: 14%"></div>
+          </div>
+          <small id="mini-pet-count">1 / 7 baby pets hatched</small>
+          <button id="btn-open-pet-tab" class="btn-primary full-width">Open Pet Sanctuary</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: Sanctuary & Pet -->
+    <section id="tab-pet" class="tab-panel hidden">
+      <div class="sanctuary-grid">
+        <div class="card sanctuary-stage-card">
+          <div class="dual-stage">
+            <div class="stage-column egg-column">
+              <div class="stage-title-row">
+                <h3 id="egg-title">Weekly Egg: 14% Hatched</h3>
+                <span class="spooky-tag">Week <span id="week-num">1</span></span>
+              </div>
+              <div id="egg-visual-stage" class="art-stage-box"></div>
+              <p class="day-counter" id="egg-day-label">Day 1 of Week 1</p>
+              <div class="xp-bar-wrap">
+                <div class="xp-bar-fill" id="egg-progress-bar" style="width: 14%"></div>
+              </div>
+              <button id="btn-simulate-day" class="btn-pink full-width">Simulate Next Day</button>
+            </div>
+
+            <div class="stage-column pet-column">
+              <div class="stage-title-row">
+                <h3 id="active-pet-name">Biscuit the Bunny</h3>
+                <span class="spooky-tag">Active Buddy</span>
+              </div>
+              <div id="active-pet-stage" class="art-stage-box clickable-pet" title="Tap to pet & cheer"></div>
+              <p class="tap-hint">Tap your pet to cuddle & hear a cheer</p>
+
+              <div class="pet-bars">
+                <div class="bar-row">
+                  <span>Happiness</span>
+                  <div class="mini-meter"><div id="bar-happy" class="meter-fill happy" style="width: 85%"></div></div>
+                  <strong id="val-happy">85%</strong>
+                </div>
+                <div class="bar-row">
+                  <span>Hydration</span>
+                  <div class="mini-meter"><div id="bar-water" class="meter-fill water" style="width: 75%"></div></div>
+                  <strong id="val-water">75%</strong>
+                </div>
+                <div class="bar-row">
+                  <span>Energy</span>
+                  <div class="mini-meter"><div id="bar-energy" class="meter-fill energy" style="width: 80%"></div></div>
+                  <strong id="val-energy">80%</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mochi-helper-bar">
+            <img src="art/ghost_mascot.png" alt="Mochi" class="mochi-avatar" />
+            <div class="mochi-bubble-text">
+              <strong class="mochi-name">Mochi</strong>
+              <p id="mochi-message">You're doing amazing! Complete tasks or simulate the next day to crack your egg open.</p>
+            </div>
+            <button id="btn-toggle-checkin" class="btn-chip">Vent / Forgot Task</button>
+          </div>
+
+          <div id="checkin-drawer" class="checkin-drawer hidden">
+            <div class="quick-moods">
+              <button class="mood-btn" data-mood="forgot">Forgot my tasks</button>
+              <button class="mood-btn" data-mood="overwhelmed">Overwhelmed</button>
+              <button class="mood-btn" data-mood="tired">Low energy</button>
+              <button class="mood-btn" data-mood="ready">Ready to crush it</button>
+            </div>
+            <div id="pet-chat-log" class="pet-chat-log"></div>
+            <form id="pet-rant-form" class="rant-form">
+              <input type="text" id="pet-rant-input" placeholder="Tell Mochi & your pet how you're feeling..." required />
+              <button type="submit" class="btn-primary">Send</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="sanctuary-sidebar">
+          <div class="card sidebar-block">
+            <h4>Pantry & Care</h4>
+            <div class="tile-grid-4">
+              <button class="item-tile" id="btn-feed-berry">
+                <span class="tile-label-top">BERRY</span>
+                <span>Feed (<strong id="count-berry">3</strong>)</span>
+              </button>
+              <button class="item-tile" id="btn-feed-milk">
+                <span class="tile-label-top">MILK</span>
+                <span>Hydrate</span>
+              </button>
+              <button class="item-tile" id="btn-feed-cookie">
+                <span class="tile-label-top">COOKIE</span>
+                <span>Treat (<strong id="count-cookie">2</strong>)</span>
+              </button>
+              <button class="item-tile" id="btn-pet-cheer">
+                <span class="tile-label-top">CUDDLE</span>
+                <span>Pet & Cheer</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card sidebar-block">
+            <h4>Halloween Wardrobe</h4>
+            <div class="tile-grid-3" id="wardrobe-grid">
+              <button class="item-tile active" data-costume="none"><span>Plain Cute</span></button>
+              <button class="item-tile" data-costume="witch"><span>Witch Hat</span></button>
+              <button class="item-tile" data-costume="pumpkin"><span>Pumpkin Suit</span></button>
+              <button class="item-tile" data-costume="ghost"><span>Ghost Sheet</span></button>
+              <button class="item-tile" data-costume="vampire"><span>Vampire Cape</span></button>
+              <button class="item-tile" data-costume="crown"><span>Star Crown</span></button>
+            </div>
+          </div>
+
+          <div class="card sidebar-block">
+            <div class="carousel-head">
+              <h4>Sanctuary Carousel</h4>
+              <span class="subtitle-inline" id="unlocked-count">1 / 7 Hatched</span>
+            </div>
+            <p class="small-note">Hatch a weekly egg to unlock every baby pet, or click any hatched pet to dress it up.</p>
+            <div id="sanctuary-carousel" class="sanctuary-carousel"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Printable / Wallpaper Goal Poster -->
+    <section id="tab-poster" class="tab-panel hidden">
+      <div class="card poster-card">
+        <h3>Your Haunted Reminder Poster</h3>
+        <p class="subtitle">Download as PNG for your phone lock-screen or desk wall.</p>
+        <canvas id="poster-canvas" width="720" height="960"></canvas>
+        <div class="poster-actions">
+          <button id="btn-download-poster" class="btn-primary">Download PNG Poster</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- In-App Ghost Notification Toast -->
+  <div id="ghost-toast" class="ghost-toast hidden">
+    <div class="toast-content">
+      <strong id="toast-title">Hauntly Whisper</strong>
+      <p id="toast-body">Time for your next small step.</p>
+    </div>
+    <button id="toast-close" class="toast-close">✕</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

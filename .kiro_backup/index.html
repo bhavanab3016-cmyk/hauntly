@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hauntly Study Buddy</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Hauntly Study Buddy</h1>
+  </header>
+
+  <!-- Setup Screen -->
+  <div id="setup-screen" class="screen">
+    <div class="screen-content">
+      <h2>Let's Set Up Your Study Plan</h2>
+      
+      <section class="setup-section">
+        <h3>Your Goals</h3>
+        <div class="goal-inputs">
+          <input type="text" class="goal-input" placeholder="Goal 1 (required)">
+          <input type="text" class="goal-input" placeholder="Goal 2 (optional)">
+          <input type="text" class="goal-input" placeholder="Goal 3 (optional)">
+        </div>
+        <span class="goal-error" id="goal-error"></span>
+      </section>
+
+      <section class="setup-section">
+        <h3>Free Hours per Day</h3>
+        <div class="hours-inputs">
+          <label for="free-hours">Hours available for studying each day:</label>
+          <input type="number" id="free-hours" min="1" max="23" placeholder="e.g., 3">
+        </div>
+        <span class="hours-error" id="hours-error"></span>
+      </section>
+
+      <section class="setup-section">
+        <h3>Rest Day</h3>
+        <div class="rest-day-select">
+          <label for="rest-day">Which day should be your rest day (no studying)?</label>
+          <select id="rest-day">
+            <option value="0">Sunday</option>
+            <option value="1">Monday</option>
+            <option value="2">Tuesday</option>
+            <option value="3">Wednesday</option>
+            <option value="4">Thursday</option>
+            <option value="5">Friday</option>
+            <option value="6">Saturday</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="setup-section">
+        <h3>Quiet Hours</h3>
+        <div class="quiet-hours-inputs">
+          <label for="quiet-start">Start time (no tasks scheduled during this time):</label>
+          <input type="time" id="quiet-start">
+          <label for="quiet-end">End time:</label>
+          <input type="time" id="quiet-end">
+        </div>
+        <span class="quiet-error" id="quiet-error"></span>
+      </section>
+
+      <button id="save-setup-btn" class="action-btn">Save and build my plan</button>
+    </div>
+  </div>
+
+  <!-- Plan Screen -->
+  <div id="plan-screen" class="screen">
+    <div class="screen-content">
+      <h2>Your 7-Day Study Plan</h2>
+      <div id="plan-container" class="plan-grid">
+        <!-- Day cards will be inserted here by JavaScript -->
+      </div>
+      <button id="go-to-today-btn" class="action-btn">Go to Today</button>
+    </div>
+  </div>
+
+  <!-- Today Screen -->
+  <div id="today-screen" class="screen">
+    <div class="screen-content">
+      <!-- Ghost Message Area -->
+      <div id="ghost-message-container" class="ghost-message-container">
+        <div id="ghost-message" class="ghost-message"></div>
+      </div>
+
+      <!-- Ghost Egg Display -->
+      <div id="ghost-egg-container" class="ghost-egg-container">
+        <img id="ghost-egg" class="ghost-egg" src="" alt="Ghost Egg">
+        <div class="egg-progress">
+          <span id="tasks-completed">0</span> / <span id="tasks-planned">0</span> tasks completed
+        </div>
+      </div>
+
+      <!-- Today's Tasks -->
+      <h3>Today's Tasks</h3>
+      <div id="tasks-list" class="tasks-list">
+        <!-- Tasks will be inserted here by JavaScript -->
+      </div>
+
+      <button id="take-break-btn" class="break-btn">☕ Take a Break</button>
+    </div>
+  </div>
+
+  <!-- Welcome-Back Screen -->
+  <div id="welcome-screen" class="screen">
+    <div class="screen-content">
+      <h2>Welcome Back!</h2>
+      <div class="welcome-content">
+        <p>Let's ease back into it with a quick task.</p>
+        
+        <!-- Ghost Egg Display for Welcome Back -->
+        <div id="welcome-egg-container" class="ghost-egg-container">
+          <img id="welcome-egg" class="ghost-egg" src="" alt="Ghost Egg">
+          <div class="egg-progress">
+            <span id="welcome-tasks-completed">0</span> / <span id="welcome-tasks-planned">0</span> tasks completed
+          </div>
+        </div>
+
+        <div class="welcome-task">
+          <p class="welcome-task-description">Welcome-back task: 5 minutes of light review</p>
+        </div>
+
+        <button id="resume-btn" class="action-btn">Resume regular schedule</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

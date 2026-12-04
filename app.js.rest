@@ -1,0 +1,804 @@
+
+// GhostEgg Module - Task 6.1
+// Handles ghost egg state management for tracking user progress
+const GhostEgg = {
+  /**
+   * Storage key for ghost egg data
+   */
+  STORAGE_KEY: STORAGE_KEYS.EGG,
+
+  /**
+   * Maximum number of stages the ghost egg can progress through
+   */
+  MAX_STAGES: 4,
+
+  /**
+   * Creates a new ghost egg state object
+   * @returns {Object} New egg state with default values
+   */
+  createEggState() {
+    return {
+      stage: 1,
+      totalTasksPlanned: 0,
+      totalTasksCompleted: 0,
+      isHatched: false,
+      lastUpdated: new Date().toISOString(),
+      completedStages: [1]
+    };
+  },
+
+  /**
+   * Validates egg state structure
+   * @param {Object} eggState - Egg state object to validate
+   * @returns {boolean} true if valid, false otherwise
+   */
+  validateEggState(eggState) {
+    if (!eggState || typeof eggState !== 'object') {
+      return false;
+    }
+
+    // Validate required properties and their types
+    if (typeof eggState.stage !== 'number' || 
+        eggState.stage < 1 || 
+        eggState.stage > this.MAX_STAGES) {
+      return false;
+    }
+
+    if (typeof eggState.totalTasksPlanned !== 'number') {
+      return false;
+    }
+
+    if (typeof eggState.totalTasksCompleted !== 'number') {
+      return false;
+    }
+
+    if (typeof eggState.isHatched !== 'boolean') {
+      return false;
+    }
+
+    if (typeof eggState.lastUpdated !== 'string') {
+      return false;
+    }
+
+    // Validate lastUpdated is a valid ISO timestamp
+    if (isNaN(Date.parse(eggState.lastUpdated))) {
+      return false;
+    }
+
+    if (!Array.isArray(eggState.completedStages)) {
+      return false;
+    }
+
+    // Validate completedStages contains only valid stage numbers
+    for (const stage of eggState.completedStages) {
+      if (typeof stage !== 'number' || stage < 1 || stage > this.MAX_STAGES) {
+        return false;
+      }
+    }
+
+    return true;
+  },
+
+  /**
+   * Initializes a new ghost egg
+   * @param {number} totalTasksPlanned - Total number of tasks planned for the week
+   * @returns {Object|null} New egg state if successful, null if failed
+   */
+  initializeEgg(totalTasksPlanned) {
+    try {
+      // Validate input
+      if (typeof totalTasksPlanned !== 'number' || totalTasksPlanned < 0) {
+        console.error('[GhostEgg] Invalid totalTasksPlanned value:', totalTasksPlanned);
+        return null;
+      }
+
+      // Create new egg state
+      const newEgg = this.createEggState();
+      newEgg.totalTasksPlanned = totalTasksPlanned;
+      newEgg.lastUpdated = new Date().toISOString();
+
+      // Save to localStorage
+      const saved = this.saveEgg(newEgg);
+
+      if (saved) {
+        console.log('[GhostEgg] New egg initialized:', newEgg);
+        return newEgg;
+      } else {
+        console.error('[GhostEgg] Failed to save new egg to localStorage');
+        return null;
+      }
+
+    } catch (error) {
+      console.error('[GhostEgg] Error initializing egg:', error);
+      return null;
+    }
+  },
+
+  /**
+   * Loads ghost egg data from localStorage
+   * @returns {Object|null} Egg state if found and valid, null otherwise
+   */
+  loadEgg() {
+    try {
+      // Load data from localStorage
+      const eggData = LocalStorageUtil.loadData(this.STORAGE_KEY);
+
+      // Check if data exists
+      if (eggData === null) {
+        console.log('[GhostEgg] No egg data found in localStorage');
+        return null;
+      }
+
+      // Validate data structure
+      if (!this.validateEggState(eggData)) {
+        console.error('[GhostEgg] Invalid egg data structure:', eggData);
+        return null;
+      }
+
+      console.log('[GhostEgg] Egg loaded successfully:', eggData);
+      return eggData;
+
+    } catch (error) {
+      console.error('[GhostEgg] Error loading egg:', error);
+      return null;
+    }
+  },
+
+  /**
+   * Saves ghost egg state to localStorage
+   * @param {Object} eggState - Egg state object to save
+   * @returns {boolean} true if successful, false otherwise
+   */
+  saveEgg(eggState) {
+    try {
+      // Validate input
+      if (!this.validateEggState(eggState)) {
+        console.error('[GhostEgg] Invalid egg state for save:', eggState);
+        return false;
+      }
+
+      // Update lastUpdated timestamp
+      const eggToSave = { ...eggState };
+      eggToSave.lastUpdated = new Date().toISOString();
+
+      // Save to localStorage
+      const saved = LocalStorageUtil.saveData(this.STORAGE_KEY, eggToSave);
+
+      if (saved) {
+        console.log('[GhostEgg] Egg saved successfully:', eggToSave);
+        return true;
+      } else {
+        console.error('[GhostEgg] Failed to save egg to localStorage');
+        return false;
+      }
+
+    } catch (error) {
+      console.error('[GhostEgg] Error saving egg:', error);
+      return false;
+    }
+  },
+
+  /**
+   * Updates completed tasks count
+   * @param {number} completedTasks - Number of completed tasks
+   * @returns {boolean} true if successful, false otherwise
+   */
+  updateCompletedTasks(completedTasks) {
+    try {
+      // Validate input
+      if (typeof completedTasks !== 'number' || completedTasks < 0) {
+        console.error('[GhostEgg] Invalid completedTasks value:', completedTasks);
+        return false;
+      }
+
+      // Load current egg state
+      const egg = this.loadEgg();
+
+      if (!egg) {
+        console.error('[GhostEgg] No egg data found for update');
+        return false;
+      }
+
+      // Update completed tasks
+      egg.totalTasksCompleted = completedTasks;
+      egg.lastUpdated = new Date().toISOString();
+
+      // Save updated state
+      return this.saveEgg(egg);
+
+    } catch (error) {
+      console.error('[GhostEgg] Error updating completed tasks:', error);
+      return false;
+    }
+  },
+
+  /**
+   * Advances egg to next stage based on completion percentage
+   * @param {number} totalTasksPlanned - Total planned tasks
+   * @param {number} totalTasksCompleted - Total completed tasks
+   * @returns {Object|null} Updated egg state if stage changed, null otherwise
+   */
+  advanceStage(totalTasksPlanned, totalTasksCompleted) {
+    try {
+      // Validate inputs
+      if (typeof totalTasksPlanned !== 'number' || totalTasksPlanned <= 0) {
+        console.error('[GhostEgg] Invalid totalTasksPlanned for stage advance');
+        return null;
+      }
+
+      if (typeof totalTasksCompleted !== 'number' || totalTasksCompleted < 0) {
+        console.error('[GhostEgg] Invalid totalTasksCompleted for stage advance');
+        return null;
+      }
+
+      // Calculate completion percentage
+      const completionPercentage = (totalTasksCompleted / totalTasksPlanned) * 100;
+
+      // Load current egg state
+      const egg = this.loadEgg();
+
+      if (!egg) {
+        console.error('[GhostEgg] No egg data found for stage advance');
+        return null;
+      }
+
+      // Determine target stage based on completion percentage
+      let targetStage = 1;
+
+      if (completionPercentage >= 75) {
+        targetStage = 4;
+      } else if (completionPercentage >= 50) {
+        targetStage = 3;
+      } else if (completionPercentage >= 25) {
+        targetStage = 2;
+      }
+
+      // Check if stage should advance
+      if (targetStage > egg.stage) {
+        // Update stage
+        egg.stage = targetStage;
+
+        // Update completed stages array
+        if (!egg.completedStages.includes(targetStage)) {
+          egg.completedStages.push(targetStage);
+        }
+
+        // Check if hatched (stage 4 reached)
+        if (targetStage === this.MAX_STAGES) {
+          egg.isHatched = true;
+          console.log('[GhostEgg] Ghost egg has hatched! 🎉');
+        }
+
+        // Update timestamp
+        egg.lastUpdated = new Date().toISOString();
+
+        // Save updated state
+        const saved = this.saveEgg(egg);
+
+        if (saved) {
+          console.log('[GhostEgg] Stage advanced to:', egg.stage, egg);
+          return egg;
+        } else {
+          console.error('[GhostEgg] Failed to save stage advance');
+          return null;
+        }
+      }
+
+      // No stage change needed
+      return null;
+
+    } catch (error) {
+      console.error('[GhostEgg] Error advancing stage:', error);
+      return null;
+    }
+  }
+};
+
+// Export GhostEgg module
+export { GhostEgg };
+
+// GhostEgg HTML Rendering Module - Task 6.6
+// Handles HTML rendering for the ghost egg display
+const GhostEggRenderer = {
+  /**
+   * Creates HTML structure for the ghost egg display
+   * @param {Object} eggState - Ghost egg state object
+   * @returns {string} HTML string for ghost egg display
+   */
+  renderGhostEgg(eggState) {
+    // Get current stage and hatching status
+    const stage = eggState.stage || 1;
+    const isHatched = eggState.isHatched || false;
+    
+    // Get progress information
+    const totalTasksPlanned = eggState.totalTasksPlanned || 0;
+    const totalTasksCompleted = eggState.totalTasksCompleted || 0;
+    
+    // Calculate percentage
+    const percentage = totalTasksPlanned > 0 
+      ? Math.round((totalTasksCompleted / totalTasksPlanned) * 100) 
+      : 0;
+    
+    // Get image URL and emoji fallback
+    const imageUrl = this.getGhostEggImage(stage, isHatched);
+    const emoji = this.getGhostEggEmoji(stage, isHatched);
+    
+    // Generate HTML with image fallback
+    return `
+      <!-- Ghost Egg Container - Task 6.6 -->
+      <div id="ghost-egg-container" 
+           class="ghost-egg-container" 
+           style="text-align: center; 
+                  padding: var(--spacing-lg);
+                  background-color: var(--bg-secondary);
+                  border-radius: var(--border-radius-lg);
+                  box-shadow: var(--shadow-sm);">
+        
+        <!-- Ghost Egg Image with Fallback -->
+        <div style="position: relative; width: 200px; height: 200px; margin: 0 auto var(--spacing-md) auto;">
+          <img id="ghost-egg" 
+               src="${imageUrl}" 
+               alt="Ghost Egg"
+               style="width: 100%; 
+                      height: 100%; 
+                      object-fit: contain; 
+                      transition: all 0.5s ease;"
+               onerror="this.style.display = 'none'; this.nextElementSibling.style.display = 'flex'; this.nextElementSibling.style.alignItems = 'center'; this.nextElementSibling.style.justifyContent = 'center'; this.nextElementSibling.style.fontSize = '150px'; this.nextElementSibling.style.animation = 'pulse 2s infinite';">
+          <div id="ghost-egg-fallback" 
+               style="display: none; 
+                      width: 100%; 
+                      height: 100%;">
+            ${emoji}
+          </div>
+        </div>
+        
+        <!-- Progress Section -->
+        <div style="margin-top: var(--spacing-sm);">
+          <!-- Progress Text -->
+          <p style="color: var(--text-primary); 
+                    font-size: var(--font-size-sm); 
+                    margin: 0 0 var(--spacing-xs) 0;">
+            <span id="tasks-completed">${totalTasksCompleted}</span> / 
+            <span id="tasks-planned">${totalTasksPlanned}</span> tasks completed
+          </p>
+          
+          <!-- Percentage Text -->
+          <p style="color: var(--ghost-color); 
+                    font-size: var(--font-size-lg); 
+                    font-weight: 600; 
+                    margin: 0;">
+            ${percentage}% Complete
+          </p>
+          
+          <!-- Progress Bar -->
+          <div style="background-color: var(--border-color);
+                      border-radius: var(--border-radius-sm);
+                      height: 8px;
+                      margin: var(--spacing-sm) 0 0 0;
+                      overflow: hidden;">
+            <div style="width: ${percentage}%; 
+                        background: linear-gradient(90deg, var(--accent-color), var(--ghost-color));
+                        height: 100%;
+                        transition: width 0.5s ease;"
+                 aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  /**
+   * Returns appropriate image path based on stage
+   * @param {number} stage - Current egg stage (1-4)
+   * @param {boolean} isHatched - Whether the egg has hatched
+   * @returns {string} Image path for the current stage
+   */
+  getGhostEggImage(stage, isHatched) {
+    switch (stage) {
+      case 1:
+        return 'Art/egg1.png';
+      case 2:
+        return 'Art/egg2.png';
+      case 3:
+        return 'Art/egg3.png';
+      case 4:
+        return isHatched ? 'Art/pet_happy.png' : 'Art/egg4_hatched.png';
+      default:
+        return 'Art/egg1.png';
+    }
+  },
+
+  /**
+   * Returns appropriate emoji fallback based on stage
+   * @param {number} stage - Current egg stage (1-4)
+   * @param {boolean} isHatched - Whether the egg has hatched
+   * @returns {string} Emoji fallback for the current stage
+   */
+  getGhostEggEmoji(stage, isHatched) {
+    switch (stage) {
+      case 1:
+        return '🥚';
+      case 2:
+        return '👻';
+      case 3:
+        return '👻✨';
+      case 4:
+        return isHatched ? '🌟' : '🌟';
+      default:
+        return '🥚';
+    }
+  },
+
+  /**
+   * Updates the ghost egg display in the DOM
+   */
+  updateGhostEggDisplay() {
+    try {
+      // Load current egg state from localStorage
+      const eggState = GhostEgg.loadEgg();
+      
+      if (!eggState) {
+        console.warn('[GhostEggRenderer] No egg state found to update display');
+        return;
+      }
+
+      // Get the container element
+      const container = document.getElementById('ghost-egg-container');
+      
+      if (!container) {
+        console.error('[GhostEggRenderer] Ghost egg container not found');
+        return;
+      }
+
+      // Generate new HTML
+      const newHtml = this.renderGhostEgg(eggState);
+      
+      // Check if content actually changed to avoid unnecessary re-renders
+      if (container.innerHTML.trim() !== newHtml.trim()) {
+        // Add gentle glow animation for stage transitions
+        container.style.animation = 'glow 1s ease-in-out';
+        
+        // Update the DOM
+        container.innerHTML = newHtml;
+        
+        // Remove animation class after animation completes
+        setTimeout(() => {
+          container.style.animation = '';
+        }, 1000);
+        
+        console.log('[GhostEggRenderer] Ghost egg display updated');
+      }
+
+    } catch (error) {
+      console.error('[GhostEggRenderer] Error updating ghost egg display:', error);
+    }
+  }
+};
+
+// Export GhostEggRenderer module
+export { GhostEggRenderer };
+
+// Rescheduler Module - Task 8.1
+// Handles missed task rescheduling functionality
+const Rescheduler = {
+  /**
+   * Maximum days to search ahead when looking for free slots
+   */
+  MAX_SEARCH_DAYS: 7,
+
+  /**
+   * Finds the next available free slot for a missed task
+   * @param {Object} task - The missed task object
+   * @param {Array} plan - The study plan array
+   * @param {Object} config - User configuration with rest day and quiet hours
+   * @returns {Object|null} Object with { date, time } of next available slot, or null if none found
+   */
+  findNextFreeSlot(task, plan, config) {
+    try {
+      // Validate inputs
+      if (!task || !plan || !config) {
+        console.error('[Rescheduler] Invalid inputs: task, plan, or config is missing');
+        return null;
+      }
+
+      // Validate config has required properties
+      if (!config.restDay && config.restDay !== 0) {
+        console.error('[Rescheduler] Configuration missing restDay');
+        return null;
+      }
+
+      // Get today's date as starting point
+      let currentDate = new Date();
+      currentDate.setHours(0, 0, 0, 0);
+
+      // Calculate the date of the missed task to start searching from there
+      const missedDate = new Date(task.date);
+      
+      // Start searching from the day after the missed task date
+      let searchDate = new Date(missedDate);
+      searchDate.setDate(searchDate.getDate() + 1);
+
+      // Search up to MAX_SEARCH_DAYS ahead
+      for (let dayOffset = 0; dayOffset < this.MAX_SEARCH_DAYS; dayOffset++) {
+        // Calculate the actual date to check
+        const candidateDate = new Date(searchDate);
+        candidateDate.setDate(searchDate.getDate() + dayOffset);
+        
+        // Get day of week index (0 = Sunday, 6 = Saturday)
+        const dayOfWeek = candidateDate.getDay();
+        
+        // Skip rest day
+        if (this.isRestDay(dayOfWeek, config)) {
+          console.log(`[Rescheduler] Skipping rest day: ${candidateDate.toISOString().split('T')[0]}`);
+          continue;
+        }
+        
+        // Try to find an available slot on this day
+        const availableSlot = this.findAvailableSlotForDay(candidateDate, plan, config);
+        
+        if (availableSlot) {
+          console.log(`[Rescheduler] Found available slot: ${candidateDate.toISOString().split('T')[0]} at ${availableSlot}`);
+          return {
+            date: candidateDate.toISOString().split('T')[0],
+            time: availableSlot
+          };
+        }
+      }
+
+      // No available slot found within the search period
+      console.log(`[Rescheduler] No available slot found within ${this.MAX_SEARCH_DAYS} days`);
+      return null;
+
+    } catch (error) {
+      console.error('[Rescheduler] Error finding next free slot:', error);
+      return null;
+    }
+  },
+
+  /**
+   * Gets the next day's date
+   * @param {Date} currentDate - Current date
+   * @returns {Date} Next day's date
+   */
+  getNextDay(currentDate) {
+    if (!(currentDate instanceof Date)) {
+      console.error('[Rescheduler] getNextDay: Invalid date provided');
+      return null;
+    }
+
+    const nextDay = new Date(currentDate);
+    nextDay.setDate(nextDay.getDate() + 1);
+    return nextDay;
+  },
+
+  /**
+   * Checks if a day is the user's rest day
+   * @param {number} day - Day of week index (0 = Sunday, 6 = Saturday)
+   * @param {Object} config - User configuration with restDay property
+   * @returns {boolean} true if the day is a rest day, false otherwise
+   */
+  isRestDay(day, config) {
+    if (!config || typeof config.restDay !== 'number') {
+      console.error('[Rescheduler] isRestDay: Invalid configuration');
+      return false;
+    }
+
+    // Normalize day to 0-6 range
+    const normalizedDay = (day % 7 + 7) % 7;
+    
+    return normalizedDay === config.restDay;
+  },
+
+  /**
+   * Checks if a time falls within quiet hours
+   * @param {string} time - Time string in HH:mm format
+   * @param {Object} config - User configuration with quietHours property
+   * @returns {boolean} true if time is within quiet hours, false otherwise
+   */
+  isQuietHour(time, config) {
+    // No quiet hours configured
+    if (!config || !config.quietHours) {
+      return false;
+    }
+
+    const { start, end } = config.quietHours;
+    
+    // No quiet hours set
+    if (!start || !end) {
+      return false;
+    }
+
+    try {
+      // Parse time strings to minutes
+      const [startHour, startMin] = start.split(':').map(Number);
+      const [endHour, endMin] = end.split(':').map(Number);
+      const [timeHour, timeMin] = time.split(':').map(Number);
+
+      const startMinutes = startHour * 60 + startMin;
+      const endMinutes = endHour * 60 + endMin;
+      const timeMinutes = timeHour * 60 + timeMin;
+
+      // Check if time falls within quiet hours (inclusive start, exclusive end)
+      return timeMinutes >= startMinutes && timeMinutes < endMinutes;
+
+    } catch (error) {
+      console.error('[Rescheduler] isQuietHour: Error parsing time:', error);
+      return false;
+    }
+  },
+
+  /**
+   * Finds an available time slot on a specific day
+   * @param {Date} date - The date to search
+   * @param {Array} plan - The study plan array
+   * @param {Object} config - User configuration with quiet hours
+   * @returns {string|null} Available time slot in HH:mm format, or null if not found
+   */
+  findAvailableSlotForDay(date, plan, config) {
+    try {
+      // Validate inputs
+      if (!(date instanceof Date) || !plan || !config) {
+        console.error('[Rescheduler] findAvailableSlotForDay: Invalid inputs');
+        return null;
+      }
+
+      // Get existing tasks for this date
+      const dateString = date.toISOString().split('T')[0];
+      const existingTasks = plan.filter(task => task.date === dateString);
+      
+      // Sort existing tasks by time for easier slot finding
+      existingTasks.sort((a, b) => a.time.localeCompare(b.time));
+
+      // Define working hours (6:00 AM to 10:00 PM)
+      const startOfWorkingHours = 6 * 60; // 6:00 AM in minutes
+      const endOfWorkingHours = 22 * 60; // 10:00 PM in minutes
+
+      // Try each 15-minute slot during working hours
+      for (let timeMinutes = startOfWorkingHours; timeMinutes < endOfWorkingHours; timeMinutes += 15) {
+        const candidateTime = this.formatMinutesAsTime(timeMinutes);
+        
+        // Check if this time falls within quiet hours
+        if (this.isQuietHour(candidateTime, config)) {
+          continue;
+        }
+
+        // Check if this slot conflicts with existing tasks
+        // Assume each task needs 60 minutes (adjust if needed based on actual task duration)
+        const taskDuration = 60;
+        const slotEndTime = timeMinutes + taskDuration;
+
+        // Check if this slot overlaps with any existing task
+        let overlaps = false;
+        for (const existingTask of existingTasks) {
+          const existingStart = this.parseTimeToMinutes(existingTask.time);
+          const existingEnd = existingStart + (existingTask.duration || 60);
+
+          // Check for overlap: slot starts before existing ends AND slot ends after existing starts
+          if (timeMinutes < existingEnd && slotEndTime > existingStart) {
+            overlaps = true;
+            break;
+          }
+        }
+
+        if (!overlaps) {
+          return candidateTime;
+        }
+      }
+
+      // No available slot found
+      return null;
+
+    } catch (error) {
+      console.error('[Rescheduler] findAvailableSlotForDay: Error finding slot:', error);
+      return null;
+    }
+  },
+
+  /**
+   * Formats minutes since midnight as HH:mm time string
+   * @param {number} totalMinutes - Minutes since midnight (0-1439)
+   * @returns {string} Time string in HH:mm format
+   */
+  formatMinutesAsTime(totalMinutes) {
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+  },
+
+  /**
+   * Parses HH:mm time string to minutes since midnight
+   * @param {string} time - Time string in HH:mm format
+   * @returns {number} Minutes since midnight
+   */
+  parseTimeToMinutes(time) {
+    const [hours, minutes] = time.split(':').map(Number);
+    return hours * 60 + minutes;
+  },
+
+  /**
+   * Reschedules a missed task to the next available slot
+   * @param {string} taskId - The ID of the task to reschedule
+   * @param {Array} plan - The study plan array
+   * @param {Object} config - User configuration
+   * @returns {Object|null} Result object with success status and message
+   */
+  rescheduleTask(taskId, plan, config) {
+    try {
+      // Validate inputs
+      if (!taskId || !plan || !config) {
+        return {
+          success: false,
+          message: 'Invalid inputs: task ID, plan, or config is missing'
+        };
+      }
+
+      // Find the task in the plan
+      const taskIndex = plan.findIndex(task => task.id === taskId);
+      
+      if (taskIndex === -1) {
+        return {
+          success: false,
+          message: 'Task not found in plan'
+        };
+      }
+
+      const task = plan[taskIndex];
+
+      // Find the next free slot
+      const nextSlot = this.findNextFreeSlot(task, plan, config);
+
+      if (!nextSlot) {
+        return {
+          success: false,
+          message: 'No available slot found within 7 days. Please extend your plan or try again later.',
+          noSlotFound: true
+        };
+      }
+
+      // Create a new task with the rescheduled time
+      const rescheduledTask = {
+        ...task,
+        date: nextSlot.date,
+        time: nextSlot.time,
+        status: 'scheduled'
+      };
+
+      // Update the original task to mark it as rescheduled
+      plan[taskIndex].status = 'rescheduled';
+
+      // Add the rescheduled task to the plan
+      plan.push(rescheduledTask);
+
+      // Save updated plan to localStorage
+      const saved = LocalStorageUtil.saveData(STORAGE_KEYS.PLAN, plan);
+
+      if (!saved) {
+        return {
+          success: false,
+          message: 'Task was rescheduled but could not be saved to localStorage'
+        };
+      }
+
+      console.log('[Rescheduler] Task rescheduled successfully:', {
+        originalTaskId: taskId,
+        rescheduledTask: rescheduledTask
+      });
+
+      return {
+        success: true,
+        message: `Task rescheduled to ${nextSlot.date} at ${nextSlot.time}`,
+        rescheduledTask: rescheduledTask
+      };
+
+    } catch (error) {
+      console.error('[Rescheduler] Error rescheduling task:', error);
+      return {
+        success: false,
+        message: 'An unexpected error occurred while rescheduling the task'
+      };
+    }
+  }
+};
+
+// Export Rescheduler module
+export { Rescheduler };
